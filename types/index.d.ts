@@ -638,9 +638,14 @@ declare module "postman-collection" {
         constructor(definition: Event.definition);
         /**
          * Update an event.
-         * @param definition - -
+         * @param [definition] - -
+         * @param [definition.listen] - -
+         * @param [definition.script] - -
          */
-        update(definition: Event.definition): void;
+        update(definition?: {
+            listen?: string;
+            script?: Script | string;
+        }): void;
         /**
          * Name of the event that this instance is intended to listen to.
          */
@@ -1931,8 +1936,23 @@ declare module "postman-collection" {
         /**
          * Updates the different properties of the request.
          * @param options - -
+         * @param [options.url] - -
+         * @param [options.method] - -
+         * @param [options.header] - -
+         * @param [options.body] - -
+         * @param [options.auth] - -
+         * @param [options.proxy] - -
+         * @param [options.certificate] - -
          */
-        update(options: Request.definition): void;
+        update(options: {
+            url?: string | Url;
+            method?: string;
+            header?: Header.definition[];
+            body?: RequestBody.definition;
+            auth?: RequestAuth.definition;
+            proxy?: ProxyConfig.definition;
+            certificate?: Certificate.definition;
+        }): void;
         body: RequestBody | undefined;
         auth: RequestAuth;
         proxy: ProxyConfig;
