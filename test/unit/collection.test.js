@@ -49,6 +49,44 @@ describe('Collection', function () {
         });
     });
 
+    describe('URL instance serialization', function () {
+        it('should not introduce query parameters when serializing a collection', function () {
+            var url = new sdk.Url('https://example.com'),
+                request = new sdk.Request({ url }),
+                item = new sdk.Item({
+                    name: 'Test',
+                    request: request
+                }),
+                itemGroup = new sdk.ItemGroup(),
+                collection,
+                serialized;
+
+            itemGroup.items.add(item);
+
+            collection = new Collection({ item: itemGroup });
+            serialized = JSON.parse(JSON.stringify(collection));
+
+            expect(serialized.item[0].item[0].request.url.query).to.eql([]);
+        });
+
+        it('should preserve query parameters when serializing a collection', function () {
+            var url = new sdk.Url('https://example.com?a=1&a=2&b=3'),
+                request = new sdk.Request({ url }),
+                item = new sdk.Item({
+                    name: 'Test',
+                    request: request
+                }),
+                collection = new Collection({ item: [item] }),
+                serialized = JSON.parse(JSON.stringify(collection));
+
+            expect(serialized.item[0].request.url.query).to.eql([
+                { key: 'a', value: '1' },
+                { key: 'a', value: '2' },
+                { key: 'b', value: '3' }
+            ]);
+        });
+    });
+
     describe('sanity', function () {
         var rawCollection = fixtures.collectionV2,
             collection = new Collection(rawCollection);
