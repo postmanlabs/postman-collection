@@ -112,6 +112,103 @@ describe('Url', function () {
         });
     });
 
+    describe('Url instance handling', function () {
+        it('should construct from a Url instance without query parameters', function () {
+            var original = new Url('https://example.com'),
+                copied = new Url(original);
+
+            expect(copied.query.toJSON()).to.eql([]);
+            expect(copied.toString()).to.equal(original.toString());
+        });
+
+        it('should preserve query parameters when constructed from a Url instance', function () {
+            var original = new Url('https://example.com?a=1&a=2&b=3'),
+                copied = new Url(original);
+
+            expect(copied.query.toJSON()).to.eql(original.query.toJSON());
+            expect(copied.toString()).to.equal(original.toString());
+        });
+
+        it('should preserve path variables when constructed from a Url instance', function () {
+            var original = new Url({
+                    protocol: 'https',
+                    host: ['example', 'com'],
+                    path: ['users', ':id'],
+                    variable: [{ key: 'id', value: '123' }]
+                }),
+                copied = new Url(original);
+
+            expect(copied.variables.toJSON()).to.eql(original.variables.toJSON());
+        });
+
+        it('should support updating a URL using another Url instance', function () {
+            var original = new Url('https://example.com?a=1&b=2'),
+                target = new Url('https://localhost?old=value');
+
+            target.update(original);
+
+            expect(target.toJSON()).to.eql(original.toJSON());
+        });
+
+        it('should preserve disabled query parameters', function () {
+            var original = new Url({
+                    host: ['example', 'com'],
+                    query: [
+                        { key: 'a', value: '1', disabled: true },
+                        { key: 'b', value: '2' }
+                    ]
+                }),
+                copied = new Url(original);
+
+            expect(copied.query.toJSON()).to.eql(original.query.toJSON());
+        });
+
+        it('should not share query parameters with the original URL', function () {
+            var original = new Url('https://example.com?a=1'),
+                copied = new Url(original);
+
+            copied.addQueryParams('b=2');
+
+            expect(original.toString()).to.equal('https://example.com?a=1');
+            expect(copied.toString()).to.equal('https://example.com?a=1&b=2');
+        });
+
+        it('should not share host and path arrays with the original URL', function () {
+            var original = new Url('https://example.com/users'),
+                copied = new Url(original);
+
+            copied.host[0] = 'localhost';
+            copied.path[0] = 'products';
+
+            expect(original.host).to.eql(['example', 'com']);
+            expect(original.path).to.eql(['users']);
+        });
+
+        it('should preserve authentication and URL components', function () {
+            var original = new Url('https://user:pass@example.com:8080/users?a=1#section'),
+                copied = new Url(original);
+
+            expect(copied.toJSON()).to.eql(original.toJSON());
+            expect(copied.toString()).to.equal(original.toString());
+        });
+
+        it('should continue supporting plain object query parameters', function () {
+            var url = new Url({
+                protocol: 'https',
+                host: ['example', 'com'],
+                query: {
+                    a: '1',
+                    b: '2'
+                }
+            });
+
+            expect(url.query.toJSON()).to.eql([
+                { key: 'a', value: '1' },
+                { key: 'b', value: '2' }
+            ]);
+        });
+    });
+
     describe('.parse()', function () {
         it('should parse empty string', function () {
             var subject = Url.parse('');
