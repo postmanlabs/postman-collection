@@ -21,6 +21,22 @@ module.exports = function (config) {
             '../index.js': ['browserify'], // Mention path as per your test js folder
             '../test/unit/**/*.js': ['browserify'] // Mention path as per your library js folder
         },
+        // @faker-js/faker ships ES2022 modules only, behind a package.json `exports` map.
+        // browserify reads neither, so point it at the file Node resolves and compile faker
+        // down to the ES2019 its parser reads (Chrome 71 predates class fields, `?.`, `??` and `??=`).
+        browserify: {
+            configure: function (bundle) {
+                bundle.require(require.resolve('@faker-js/faker/locale/en'), { expose: '@faker-js/faker/locale/en' });
+            },
+            transform: [
+                ['babelify', {
+                    global: true,
+                    only: [/[\\/]node_modules[\\/]@faker-js[\\/]faker[\\/]/],
+                    presets: [['@babel/preset-env', { targets: { chrome: '71' }, modules: 'commonjs' }]]
+                }]
+            ]
+        },
+
         // test results reporter to use
         // possible values: 'dots', 'progress'
         // available reporters: https://npmjs.org/browse/keyword/karma-reporter

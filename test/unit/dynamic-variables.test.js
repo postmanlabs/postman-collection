@@ -104,5 +104,79 @@ describe('Dynamic variable', function () {
             expect(avatarImage).to.be.a('string')
                 .and.match(/^https:\/\/(avatars\.githubusercontent\.com|cloudflare-ipfs\.com)\/.+/);
         });
+
+        it('should return a string or a Date for every variable', function () {
+            _.forOwn(dynamicVariables, function (variable, name) {
+                var value = variable.generator();
+
+                expect(value, name).to.not.be.null;
+                expect(String(value), name).to.not.equal('')
+                    .and.not.match(/undefined|NaN|\[object /);
+            });
+        });
+
+        describe('output format', function () {
+            var formats = {
+                $randomLatitude: /^-?\d{1,2}\.\d{4}$/,
+                $randomLongitude: /^-?\d{1,3}\.\d{4}$/,
+                $randomCreditCardMask: /^\d{4}$/,
+                $randomBankAccount: /^\d{8}$/,
+                $randomPrice: /^\d+\.\d{2}$/,
+                $randomPhoneNumber: /^\d{3}-\d{3}-\d{4}$/,
+                $randomPhoneNumberExt: /^\d{1,2}-\d{3}-\d{3}-\d{4}$/,
+                $randomUUID: /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+                $randomHexColor: /^#[0-9a-f]{6}$/,
+                $randomAlphaNumeric: /^[0-9a-z]$/,
+                $randomPassword: /^\w{15}$/,
+                $randomCompanySuffix: /^(Inc|and Sons|LLC|Group)$/,
+                $randomCatsImage: /^https:\/\/picsum\.photos\/seed\/[\w-]+\/640\/480$/,
+                $randomImageDataUri: /^data:image\/svg\+xml;/
+            };
+
+            _.forOwn(formats, function (format, name) {
+                it(name + ' keeps its format', function () {
+                    var i;
+
+                    for (i = 0; i < 50; i++) {
+                        expect(String(dynamicVariables[name].generator())).to.match(format);
+                    }
+                });
+            });
+
+            it('$randomIP returns an IPv4 address', function () {
+                var i,
+                    octets;
+
+                for (i = 0; i < 50; i++) {
+                    octets = dynamicVariables.$randomIP.generator().split('.');
+
+                    expect(octets).to.have.lengthOf(4);
+                    octets.forEach(function (octet) {
+                        expect(octet).to.match(/^\d{1,3}$/);
+                        expect(Number(octet)).to.be.within(0, 255);
+                    });
+                }
+            });
+
+            it('$randomIPV6 returns an IPv6 address', function () {
+                var groups = dynamicVariables.$randomIPV6.generator().split(':');
+
+                expect(groups).to.have.lengthOf(8);
+                groups.forEach(function (group) {
+                    expect(group).to.match(/^[0-9a-f]{1,4}$/);
+                });
+            });
+
+            it('$randomDatePast and $randomDateFuture return dates in the past and future', function () {
+                var now = Date.now();
+
+                expect(dynamicVariables.$randomDatePast.generator().getTime()).to.be.below(now);
+                expect(dynamicVariables.$randomDateFuture.generator().getTime()).to.be.above(now);
+            });
+
+            it('$randomBoolean returns a boolean', function () {
+                expect(dynamicVariables.$randomBoolean.generator()).to.be.a('boolean');
+            });
+        });
     });
 });
