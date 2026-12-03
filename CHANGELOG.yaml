@@ -1,3 +1,14 @@
+unreleased:
+  breaking changes:
+    - GH-1390 Dropped support for Node.js < v20.19 (required by `@faker-js/faker` v10)
+  fixed bugs:
+    - GH-1390 Updated `@faker-js/faker` from v5.5.3 to v10.6.0 (CVE-2026-73231)
+    - GH-1390 `$randomImageDataUri` no longer contains `undefined` in the generated SVG
+  chores:
+    - >-
+      GH-1390 Category image variables (e.g. `$randomCatsImage`) now return a random 640x480
+      image from picsum.photos, as placeimg.com is no longer available
+
 5.3.1:
   date: 2026-07-21
   chores:
