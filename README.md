@@ -9,7 +9,7 @@ accurately mirror your API. Requests can also store sample responses when saved 
 like name and description too so that all the information that a developer needs to use your API is available easily.
 
 To know more about Postman Collections, visit the
-[collection documentation section on Postman Website](https://postman.com/collection/).
+[collection documentation section on Postman Website](https://www.postman.com/collection/).
 
 > The new [Collection Format v2](https://blog.postman.com/travelogue-of-postman-collection-format-v2/)
 > builds a stronger foundation for improving your productivity while working with APIs. We want your feedback and iron
@@ -43,13 +43,13 @@ console.log(myCollection.toJSON());
 
 After loading the collection from file, one can do a lot more using the functions that are available in the SDK. To know
 more about these functions, head over to
-[Collection SDK Docs](http://www.postmanlabs.com/postman-collection).
+[Collection SDK Docs](https://www.postmanlabs.com/postman-collection).
 
 ## Postman Collection Schema
 
 The collection schema outlines the JSON definition of data structure accepted by the constructor of each properties of
 this SDK. In other words, this SDK provides JavaScript level object manipulation for the JSON structure defined by
-Postman Collection Format in [http://schema.postman.com/](http://schema.postman.com/).
+Postman Collection Format in [https://schema.postman.com/](https://schema.postman.com/).
 
 | Schema Version | Compatible SDK Versions |
 |----------------|-------------------------|
