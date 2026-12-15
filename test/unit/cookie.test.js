@@ -211,6 +211,21 @@ describe('Cookie', function () {
                 value: 'bar'
             });
         });
+
+        it('should retain `=` characters inside the value', function () {
+            expect(Cookie.splitParam('foo=YmFy==')).to.eql({
+                key: 'foo',
+                value: 'YmFy=='
+            });
+        });
+
+        it('should parse a Set-Cookie string with `=` in the value', function () {
+            var cookie = new Cookie('sid=YWJjZA==; Path=/');
+
+            expect(cookie.name).to.equal('sid');
+            expect(cookie.valueOf()).to.equal('YWJjZA==');
+            expect(cookie.path).to.equal('/');
+        });
     });
 
     describe('value', function () {
