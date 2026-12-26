@@ -986,15 +986,15 @@ declare module "postman-collection" {
          * }
          * @property [request] - A request represents an HTTP request. If a string, the string is assumed to
          * be the request URL and the method is assumed to be 'GET'.
-         * @property [responses] - Sample responses for this request can be stored along with the
+         * @property [response] - Sample responses for this request can be stored along with the
          * item definition.
-         * @property [events] - Postman allows you to configure scripts to run when specific events
+         * @property [event] - Postman allows you to configure scripts to run when specific events
          * occur. These scripts are stored here, and can be referenced in the collection by their id.
          */
         type definition = {
             request?: Request.definition;
-            responses?: Response.definition[];
-            events?: Event.definition[];
+            response?: Response.definition[];
+            event?: Event.definition[];
         };
     }
 
